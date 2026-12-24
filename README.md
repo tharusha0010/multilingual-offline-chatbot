@@ -92,15 +92,6 @@ The app will open automatically in your default browser at `http://localhost:850
 
 ---
 
-## 🔧 Engineering Notes & Fixes Applied
-
-- **Hardware Optimization:** Switched from `gemma3:12b` to the quantized `gemma3:4b` model (`3.4 GB`) to run smoothly on consumer GPU/VRAM constraints (4 GB VRAM).
-- **Dark-Mode Text Contrast Fix:** Added explicit CSS text colors (`#111827` / `#374151`) for headings and enforced white (`#ffffff`) text/caret styling inside the `stChatInput` textarea so input remains legible in Streamlit dark mode.
-- **Language-Mixing Mitigation:** Smaller local models can occasionally mix languages or add transliterations on short prompts (e.g., `"hi"`). Implemented a Unicode regex `detect_language()` helper to deterministically inject the target output language into each request alongside strict negative constraints in the system prompt.
-- **Low-Temperature Inference:** Configured `temperature: 0.2`, `num_ctx: 4096`, and `num_predict: 256` for concise, accurate, and deterministic responses.
-
----
-
 ## 👤 Author
 
 **Tharusha Ariyarathna**  
