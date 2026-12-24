@@ -1,5 +1,6 @@
 import streamlit as st
 import ollama
+import re
 
 # =====================================
 # PAGE CONFIGURATION
@@ -12,6 +13,18 @@ st.set_page_config(
 )
 
 # =====================================
+# LANGUAGE DETECTION HELPER
+# =====================================
+
+def detect_language(text):
+    if re.search(r'[\u0D80-\u0DFF]', text):
+        return "Sinhala"
+    elif re.search(r'[\u0B80-\u0BFF]', text):
+        return "Tamil"
+    else:
+        return "English"
+
+# =====================================
 # CSS STYLING
 # =====================================
 
@@ -20,6 +33,7 @@ st.markdown("""
 
 .stApp {
     background-color: #f0f2f5;
+    color: #111827;
 }
 
 .user-bubble {
@@ -38,6 +52,11 @@ st.markdown("""
     margin-bottom: 10px;
 }
 
+div[data-testid="stChatInput"] textarea {
+    color: #ffffff !important;
+    caret-color: #ffffff !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -48,17 +67,15 @@ st.markdown("""
 SYSTEM_PROMPT = {
     "role": "system",
     "content": """
-You are a highly accurate multilingual AI assistant for Sri Lanka.
+You are a strict multilingual AI assistant.
 
-Rules:
-1. Detect the user's language automatically.
-2. If the user writes in Sinhala, reply only in Sinhala.
-3. If the user writes in Tamil, reply only in Tamil.
-4. If the user writes in English, reply only in English.
-5. Never mix languages unless the user mixes them.
-6. If unsure, clearly say you do not know.
-7. Never hallucinate or invent facts.
-8. Keep responses short, accurate, and helpful.
+RULES:
+- Reply ONLY in the exact language and script requested.
+- If Sinhala is requested, reply ONLY in Sinhala script. Do NOT include Romanized Sinhala (Singlish) or English translations in brackets.
+- If Tamil is requested, reply ONLY in Tamil script. Do NOT include Romanized Tamil or English translations in brackets.
+- If English is requested, reply ONLY in English.
+- Never mix languages. Never add translations.
+- Keep answers short and direct.
 """
 }
 
@@ -86,12 +103,12 @@ if "messages" not in st.session_state:
 # =====================================
 
 st.markdown(
-    "<h2 style='text-align:center;'>🤖 Multilingual Offline Chatbot</h2>",
+    "<h2 style='text-align:center; color:#111827;'>🤖 Multilingual Offline Chatbot</h2>",
     unsafe_allow_html=True
 )
 
 st.markdown(
-    "<p style='text-align:center;'>Powered by Ollama + Gemma 3:4b</p>",
+    "<p style='text-align:center; color:#374151;'>Powered by Ollama + Gemma 3:4b</p>",
     unsafe_allow_html=True
 )
 
@@ -139,10 +156,18 @@ if st.session_state.messages[-1]["role"] == "user":
     with st.spinner("Thinking..."):
 
         try:
+            prompt_text = st.session_state.messages[-1]["content"]
+            user_lang = detect_language(prompt_text)
+
+            messages_to_send = st.session_state.messages.copy()
+            messages_to_send[-1] = {
+                "role": "user",
+                "content": f"Reply ONLY in {user_lang}. Do not use any other language, transliteration, or translations.\n\nUser: {prompt_text}"
+            }
 
             response = ollama.chat(
                 model="gemma3:4b",
-                messages=st.session_state.messages,
+                messages=messages_to_send,
                 keep_alive=-1,
                 options={
                     "temperature": 0.2,
