@@ -89,6 +89,7 @@ The app will open automatically in your default browser at `http://localhost:850
 | **English** | `What is the capital of Sri Lanka?` |
 | **Sinhala** | `ශ්‍රී ලංකාවේ අගනුවර කුමක්ද?` |
 | **Tamil** | `இலங்கையின் தலைநகரம் எது?` |
+<img width="915" height="887" alt="Screenshot 2026-12-24 220714" src="https://github.com/user-attachments/assets/926759a6-c8d8-45c6-81a6-b8c249ab2603" />
 
 ---
 
